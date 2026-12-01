@@ -6,6 +6,8 @@ Please refer to https://github.com/UKForeignOffice/loi-application-service for s
 
 This repo complements the LOI Application Service by adding the ability to send applications to Casebook
 
+Queued applications are processed only when their persisted application payment is complete and has status `AUTHORISED`. Unauthorised queued applications are marked failed without being sent downstream; payment lookup errors are logged without processing the application.
+
 ## Code Quality
 
 This project uses **Biome** for formatting and linting.
