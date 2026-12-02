@@ -48,6 +48,18 @@ export async function checkForEligibleApplications() {
 
 async function processApplication(application_id, submission_attempts, service_type) {
   try {
+    const payments = await sequelize.query(
+      'SELECT 1 FROM "ApplicationPaymentDetails" WHERE application_id = :application_id AND payment_complete IS TRUE AND payment_status = :payment_status',
+      {
+        replacements: { application_id, payment_status: 'AUTHORISED' },
+        type: sequelize.QueryTypes.SELECT,
+      },
+    )
+    if (payments.length === 0) {
+      logger.error(`Submission rejected for ${application_id}: payment not authorised`)
+      await updateApplicationAsFailed(application_id)
+      return
+    }
     const isEApp = service_type === 4
     await updateApplicationAsProcessing(application_id, isEApp)
     if (isEApp) {
